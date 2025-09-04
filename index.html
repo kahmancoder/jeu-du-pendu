@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jeu du Pendu - Version Améliorée</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #5dadee 0%, black 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: white;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: #ffd166;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        color: #f1faee;
+      }
+
+      .game-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+      }
+
+      .hangman-container {
+        width: 220px;
+        height: 220px;
+        position: relative;
+        margin-bottom: 10px;
+      }
+
+      #hangman-drawing {
+        width: 100%;
+        height: 100%;
+      }
+
+      .word-display {
+        font-size: 2.2rem;
+        letter-spacing: 12px;
+        margin: 15px 0;
+        font-weight: bold;
+        min-height: 60px;
+        color: #f1faee;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+      }
+
+      .keyboard {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: center;
+        margin: 15px 0;
+        max-width: 500px;
+      }
+
+      .letter-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        background: #ffd166;
+        color: #1a1a2e;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .letter-btn:hover:not(:disabled) {
+        background: #ffb74d;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .letter-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      .used {
+        background: #8ecae6;
+        color: white;
+      }
+
+      .correct {
+        background: #06d6a0;
+        color: white;
+      }
+
+      .incorrect {
+        background: #ef476f;
+        color: white;
+      }
+
+      .game-info {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        margin: 20px 0;
+        font-size: 1.1rem;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 12px;
+        border-radius: 10px;
+      }
+
+      .message {
+        font-size: 1.4rem;
+        font-weight: bold;
+        margin: 15px 0;
+        min-height: 40px;
+        color: #ffd166;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn {
+        padding: 12px 25px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        background: #ef476f;
+        color: white;
+        transition: all 0.3s;
+        margin: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:hover {
+        background: #e63946;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .hint-btn {
+        background: #118ab2;
+      }
+
+      .hint-btn:hover {
+        background: #0a6c8f;
+      }
+
+      .instructions {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 25px;
+        text-align: left;
+        font-size: 0.95rem;
+      }
+
+      .instructions h2 {
+        margin-bottom: 12px;
+        color: #ffd166;
+        text-align: center;
+      }
+
+      .instructions ul {
+        list-style-position: inside;
+        line-height: 1.5;
+      }
+
+      .instructions li {
+        margin-bottom: 8px;
+      }
+
+      .category {
+        font-size: 1.1rem;
+        margin: 10px 0;
+        color: #8ecae6;
+        font-weight: 500;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .subtitle {
+          font-size: 1rem;
+        }
+
+        .letter-btn {
+          width: 35px;
+          height: 35px;
+          font-size: 1rem;
+        }
+
+        .game-info {
+          flex-direction: column;
+          gap: 10px;
+          align-items: center;
+        }
+
+        .word-display {
+          font-size: 1.8rem;
+          letter-spacing: 8px;
+        }
+      }
+
+      /* Animation pour les messages */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      /* Animation pour les lettres correctes */
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .pop {
+        animation: pop 0.3s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Jeu du Pendu</h1>
+      <p class="subtitle">
+        Trouvez le mot mystère avant que le bonhomme ne soit pendu !
+      </p>
+
+      <div class="game-area">
+        <div class="hangman-container">
+          <svg id="hangman-drawing" viewBox="0 0 200 200"></svg>
+        </div>
+
+        <div class="category" id="category">Catégorie: Informatique</div>
+
+        <div class="message" id="message">Devinez le mot !</div>
+
+        <div class="word-display" id="word-display"></div>
+
+        <div class="game-info">
+          <div>Mauvaises lettres: <span id="wrong-letters"></span></div>
+          <div>Essais restants: <span id="attempts-left">6</span></div>
+        </div>
+
+        <div class="keyboard" id="keyboard">
+          <!-- Les boutons de lettres seront générés par JavaScript -->
+        </div>
+
+        <div>
+          <button class="btn hint-btn" id="hint-btn">Indice</button>
+          <button class="btn" id="new-game-btn">Nouvelle Partie</button>
+        </div>
+      </div>
+
+      <div class="instructions">
+        <h2>Comment jouer ?</h2>
+        <ul>
+          <li>Le but est de deviner le mot secret en proposant des lettres</li>
+          <li>Cliquez sur une lettre ou utilisez votre clavier pour deviner</li>
+          <li>Si la lettre est dans le mot, elle sera révélée</li>
+          <li>
+            Si la lettre n'est pas dans le mot, une partie du pendu sera
+            dessinée
+          </li>
+          <li>Vous avez 6 essais pour trouver le mot</li>
+          <li>Utilisez le bouton "Indice" si vous êtes bloqué</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Éléments du DOM
+        const hangmanDrawing = document.getElementById("hangman-drawing");
+        const wordDisplay = document.getElementById("word-display");
+        const wrongLettersEl = document.getElementById("wrong-letters");
+        const attemptsLeftEl = document.getElementById("attempts-left");
+        const messageEl = document.getElementById("message");
+        const keyboardEl = document.getElementById("keyboard");
+        const newGameBtn = document.getElementById("new-game-btn");
+        const hintBtn = document.getElementById("hint-btn");
+        const categoryEl = document.getElementById("category");
+
+        // Mots par catégorie
+        const wordCategories = {
+          informatique: [
+            "PROGRAMMATION",
+            "JAVASCRIPT",
+            "NAVIGATEUR",
+            "ORDINATEUR",
+            "DEVELOPPEMENT",
+            "INTERNET",
+            "ALGORITHME",
+            "FONCTION",
+            "VARIABLE",
+          ],
+          animaux: [
+            "ELEPHANT",
+            "CROCODILE",
+            "HIPPOPOTAME",
+            "KANGOUROU",
+            "PERROQUET",
+            "SCORPION",
+            "GUEPARD",
+            "CHIMPANZE",
+            "SURICATE",
+          ],
+          nourriture: [
+            "CHOCOLAT",
+            "HAMBURGER",
+            "SPAGHETTI",
+            "CROISSANT",
+            "SUSHI",
+            "PIZZA",
+            "GLACE",
+            "TIRAMISU",
+            "CASSEROLE",
+          ],
+        };
+
+        // Variables du jeu
+        let selectedWord = "";
+        let guessedLetters = [];
+        let wrongLetters = [];
+        let attemptsLeft = 6;
+        let gameOver = false;
+        let currentCategory = "";
+
+        // Initialiser le clavier
+        function initKeyboard() {
+          keyboardEl.innerHTML = "";
+          for (let i = 65; i <= 90; i++) {
+            const letter = String.fromCharCode(i);
+            const button = document.createElement("button");
+            button.className = "letter-btn";
+            button.textContent = letter;
+            button.dataset.letter = letter;
+            button.addEventListener("click", () => handleGuess(letter));
+            keyboardEl.appendChild(button);
+          }
+        }
+
+        // Choisir une catégorie et un mot aléatoire
+        function selectRandomWord() {
+          const categories = Object.keys(wordCategories);
+          currentCategory =
+            categories[Math.floor(Math.random() * categories.length)];
+          const words = wordCategories[currentCategory];
+
+          // Mettre à jour l'affichage de la catégorie
+          categoryEl.textContent = `Catégorie: ${
+            currentCategory.charAt(0).toUpperCase() + currentCategory.slice(1)
+          }`;
+
+          return words[Math.floor(Math.random() * words.length)];
+        }
+
+        // Initialiser une nouvelle partie
+        function initGame() {
+          selectedWord = selectRandomWord();
+          guessedLetters = [];
+          wrongLetters = [];
+          attemptsLeft = 6;
+          gameOver = false;
+
+          // Réinitialiser l'affichage
+          updateWordDisplay();
+          wrongLettersEl.textContent = "";
+          attemptsLeftEl.textContent = attemptsLeft;
+          messageEl.textContent = "Devinez le mot !";
+          messageEl.className = "message fade-in";
+
+          // Réinitialiser le dessin du pendu
+          hangmanDrawing.innerHTML = "";
+
+          // Réinitialiser le clavier
+          const buttons = keyboardEl.querySelectorAll("button");
+          buttons.forEach((button) => {
+            button.disabled = false;
+            button.className = "letter-btn";
+          });
+        }
+
+        // Mettre à jour l'affichage du mot
+        function updateWordDisplay() {
+          const wordArray = selectedWord.split("").map((letter) => {
+            return guessedLetters.includes(letter) ? letter : "_";
+          });
+
+          wordDisplay.textContent = wordArray.join(" ");
+          wordDisplay.className = "word-display fade-in";
+        }
+
+        // Dessiner le pendu
+        function drawHangman() {
+          const parts = 6 - attemptsLeft;
+          hangmanDrawing.innerHTML = "";
+
+          // Base
+          if (parts >= 1) {
+            const base = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            base.setAttribute("x1", "20");
+            base.setAttribute("y1", "180");
+            base.setAttribute("x2", "100");
+            base.setAttribute("y2", "180");
+            base.setAttribute("stroke", "#ffd166");
+            base.setAttribute("stroke-width", "4");
+            hangmanDrawing.appendChild(base);
+          }
+
+          // Poteau vertical
+          if (parts >= 2) {
+            const pole = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            pole.setAttribute("x1", "60");
+            pole.setAttribute("y1", "20");
+            pole.setAttribute("x2", "60");
+            pole.setAttribute("y2", "180");
+            pole.setAttribute("stroke", "#ffd166");
+            pole.setAttribute("stroke-width", "4");
+            hangmanDrawing.appendChild(pole);
+          }
+
+          // Poteau horizontal
+          if (parts >= 3) {
+            const beam = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            beam.setAttribute("x1", "60");
+            beam.setAttribute("y1", "20");
+            beam.setAttribute("x2", "140");
+            beam.setAttribute("y2", "20");
+            beam.setAttribute("stroke", "#ffd166");
+            beam.setAttribute("stroke-width", "4");
+            hangmanDrawing.appendChild(beam);
+          }
+
+          // Corde
+          if (parts >= 4) {
+            const rope = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            rope.setAttribute("x1", "140");
+            rope.setAttribute("y1", "20");
+            rope.setAttribute("x2", "140");
+            rope.setAttribute("y2", "50");
+            rope.setAttribute("stroke", "#f1faee");
+            rope.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(rope);
+          }
+
+          // Tête
+          if (parts >= 5) {
+            const head = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle"
+            );
+            head.setAttribute("cx", "140");
+            head.setAttribute("cy", "65");
+            head.setAttribute("r", "15");
+            head.setAttribute("stroke", "#f1faee");
+            head.setAttribute("stroke-width", "2");
+            head.setAttribute("fill", "none");
+            hangmanDrawing.appendChild(head);
+          }
+
+          // Corps
+          if (parts >= 6) {
+            const body = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            body.setAttribute("x1", "140");
+            body.setAttribute("y1", "80");
+            body.setAttribute("x2", "140");
+            body.setAttribute("y2", "130");
+            body.setAttribute("stroke", "#f1faee");
+            body.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(body);
+
+            // Bras gauche
+            const leftArm = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            leftArm.setAttribute("x1", "140");
+            leftArm.setAttribute("y1", "90");
+            leftArm.setAttribute("x2", "120");
+            leftArm.setAttribute("y2", "110");
+            leftArm.setAttribute("stroke", "#f1faee");
+            leftArm.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(leftArm);
+
+            // Bras droit
+            const rightArm = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            rightArm.setAttribute("x1", "140");
+            rightArm.setAttribute("y1", "90");
+            rightArm.setAttribute("x2", "160");
+            rightArm.setAttribute("y2", "110");
+            rightArm.setAttribute("stroke", "#f1faee");
+            rightArm.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(rightArm);
+
+            // Jambe gauche
+            const leftLeg = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            leftLeg.setAttribute("x1", "140");
+            leftLeg.setAttribute("y1", "130");
+            leftLeg.setAttribute("x2", "120");
+            leftLeg.setAttribute("y2", "160");
+            leftLeg.setAttribute("stroke", "#f1faee");
+            leftLeg.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(leftLeg);
+
+            // Jambe droite
+            const rightLeg = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "line"
+            );
+            rightLeg.setAttribute("x1", "140");
+            rightLeg.setAttribute("y1", "130");
+            rightLeg.setAttribute("x2", "160");
+            rightLeg.setAttribute("y2", "160");
+            rightLeg.setAttribute("stroke", "#f1faee");
+            rightLeg.setAttribute("stroke-width", "2");
+            hangmanDrawing.appendChild(rightLeg);
+          }
+        }
+
+        // Vérifier si la partie est gagnée
+        function checkWin() {
+          const wordLetters = [...new Set(selectedWord.split(""))];
+          return wordLetters.every((letter) => guessedLetters.includes(letter));
+        }
+
+        // Vérifier si la partie est perdue
+        function checkLose() {
+          return attemptsLeft <= 0;
+        }
+
+        // Donner un indice
+        function giveHint() {
+          if (gameOver) return;
+
+          // Trouver une lettre non devinée
+          const unguessedLetters = selectedWord
+            .split("")
+            .filter((letter) => !guessedLetters.includes(letter));
+
+          if (unguessedLetters.length > 0) {
+            const hintLetter =
+              unguessedLetters[
+                Math.floor(Math.random() * unguessedLetters.length)
+              ];
+            handleGuess(hintLetter);
+
+            // Désactiver le bouton d'indice après utilisation
+            hintBtn.disabled = true;
+            hintBtn.style.opacity = "0.7";
+          }
+        }
+
+        // Gérer une proposition de lettre
+        function handleGuess(letter) {
+          if (gameOver) return;
+
+          const button = keyboardEl.querySelector(
+            `button[data-letter="${letter}"]`
+          );
+          if (button.disabled) return;
+
+          button.disabled = true;
+
+          if (selectedWord.includes(letter)) {
+            // Lettre correcte
+            if (!guessedLetters.includes(letter)) {
+              guessedLetters.push(letter);
+              button.classList.add("correct", "pop");
+              updateWordDisplay();
+
+              if (checkWin()) {
+                gameOver = true;
+                messageEl.textContent = "Félicitations ! Vous avez gagné !";
+                messageEl.style.color = "#06d6a0";
+                messageEl.className = "message fade-in";
+              }
+            }
+          } else {
+            // Lettre incorrecte
+            if (!wrongLetters.includes(letter)) {
+              wrongLetters.push(letter);
+              attemptsLeft--;
+              button.classList.add("incorrect");
+              wrongLettersEl.textContent = wrongLetters.join(", ");
+              attemptsLeftEl.textContent = attemptsLeft;
+              drawHangman();
+
+              if (checkLose()) {
+                gameOver = true;
+                messageEl.textContent = `Perdu ! Le mot était: ${selectedWord}`;
+                messageEl.style.color = "#ef476f";
+                messageEl.className = "message fade-in";
+              }
+            }
+          }
+        }
+
+        // Gestionnaire d'événement pour le bouton de nouvelle partie
+        newGameBtn.addEventListener("click", function () {
+          initGame();
+          hintBtn.disabled = false;
+          hintBtn.style.opacity = "1";
+        });
+
+        // Gestionnaire d'événement pour le bouton d'indice
+        hintBtn.addEventListener("click", giveHint);
+
+        // Gestionnaire d'événement pour la saisie au clavier
+        document.addEventListener("keydown", function (e) {
+          if (gameOver) return;
+
+          const key = e.key.toUpperCase();
+          if (/^[A-Z]$/.test(key)) {
+            handleGuess(key);
+          }
+        });
+
+        // Initialiser le jeu
+        initKeyboard();
+        initGame();
+      });
+    </script>
+  </body>
+</html>
